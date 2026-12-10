@@ -1,11 +1,7 @@
-# nginx-deployment.yaml
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx
-  labels:
-    name: nginx
 spec:
   replicas: 3
   selector:
@@ -21,13 +17,8 @@ spec:
         image: nginx
         ports:
         - containerPort: 80
-          protocol: TCP
-
-
-
-# pdb.yaml
 ---
-apiVersion: policy/v1beta1
+apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: nginx
@@ -36,9 +27,5 @@ spec:
   selector:
     matchLabels:
       name: nginx
-
-
-
-
-# evict
-curl -v -H 'Content-type: application/json' http://<k8s_master>/api/v1/namespaces/default/pods/nginx-1968750913-0k01k/eviction -d @eviction.json
+# kubectl get pdb nginx：三个健康副本时允许主动驱逐数量为零。
+# PDB 不阻止直接删除 Pod，也不保证避免非自愿中断。
