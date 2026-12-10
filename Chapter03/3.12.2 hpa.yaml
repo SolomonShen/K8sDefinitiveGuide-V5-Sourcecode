@@ -14,9 +14,9 @@ spec:
   targetCPUUtilizationPercentage: 50
 
 
-# autoscaling/v2beta2
+# autoscaling/v2
 ---
-apiVersion: autoscaling/v2beta2
+apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: php-apache
@@ -36,7 +36,7 @@ spec:
         averageUtilization: 50
 
 ---
-apiVersion: autoscaling/v2beta1
+apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: php-apache
@@ -53,29 +53,32 @@ spec:
     resource:
       name: cpu
       target:
-        type: AverageUtilization
+        type: Utilization
         averageUtilization: 50
   - type: Pods
     pods:
       metric:
         name: packets-per-second
-      targetAverageValue: 1k
+      target:
+        type: AverageValue
+        averageValue: 1k
   - type: Object
     object:
       metric:
         name: requests-per-second
       describedObject:
-        apiVersion: extensions/v1beta1
+        apiVersion: networking.k8s.io/v1
         kind: Ingress
         name: main-route
       target:
-        kind: Value
+        type: Value
         value: 10k
 
 
 
 
 
+# 历史第三方组件示例：以下旧镜像和适配器配置尚未完成兼容性验证，不应直接部署；请使用受支持的 Operator/Adapter 发行版。
 # prometheus-operator
 ---
 apiVersion: apps/v1
@@ -312,7 +315,7 @@ spec:
 
 # APIService
 ---
-apiVersion: apiregistration.k8s.io/v1beta1
+apiVersion: apiregistration.k8s.io/v1
 kind: APIService
 metadata:
   name: v1beta1.custom.metrics.k8s.io
@@ -393,7 +396,7 @@ spec:
 
 # hpa
 ---
-apiVersion: autoscaling/v2beta2
+apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: sample-app
