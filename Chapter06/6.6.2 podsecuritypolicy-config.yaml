@@ -1,41 +1,9 @@
-# AllowedHostPaths
----
-apiVersion: policy/v1beta1
-kind: PodSecurityPolicy
+# PSP 自定义限制迁移：PSA baseline 禁止 hostPath；细粒度路径白名单需独立准入策略。
+# FlexVolume 应迁移至 CSI；不安全 sysctl 还需 kubelet 配置，不应直接启用。
+apiVersion: v1
+kind: Namespace
 metadata:
-  name: allow-hostpath-volumes
-spec:
-  volumes:
-    - hostPath
-  allowedHostPaths:
-    - pathPrefix: "/foo"
-      readOnly: true
-
-
-# allowedFlexVolumes
----
-apiVersion: policy/v1beta1
-kind: PodSecurityPolicy
-metadata:
-  name: allow-flex-volumes
-spec:
-......
-  volumes:
-    - flexVolume
-  allowedFlexVolumes:
-    - driver: example/lvm
-    - driver: example/cifs
-
-
-# sysctl
----
-apiVersion: policy/v1beta1
-kind: PodSecurityPolicy
-metadata:
-  name: sysctl-psp
-spec:
-  allowedUnsafeSysctls:
-  - kernel.msg*
-  forbiddenSysctls:
-  - kernel.shm_rmid_forced
- ......
+  name: psa-custom-lab
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: v1.37
